@@ -1,0 +1,24 @@
+name: C11 Build, Valgrind & CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install analysis tools
+        run: sudo apt-get update && sudo apt-get install -y cppcheck valgrind
+      - name: Build & Run CMake + CTest
+        run: |
+          cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build-cmake
+          ctest --test-dir build-cmake --output-on-failure
+      - name: Run cppcheck static analysis
+        run: make check
+      - name: Run Valgrind memory leak check
+        run: make valgrind
